@@ -58,6 +58,7 @@ class Zombie:
     def update(self):
         self.frame = (self.frame + FRAMES_PER_ACTION * ACTION_PER_TIME * game_framework.frame_time) % FRAMES_PER_ACTION
         # fill here
+        self.bt.run()
 
 
     def draw(self):
@@ -82,30 +83,48 @@ class Zombie:
 
     def set_target_location(self, x=None, y=None):
         # 여기를 채우시오.
-        pass
+        if x is None or y is None:
+            raise ValueError('목적 위치가 설정되어야 합니다')
+        self.tx, self.ty = x, y
+        return BehaviorTree.SUCCESS # 목적지 설정 성공
 
 
 
+    # 거리비교 함수
     def distance_less_than(self, x1, y1, x2, y2, r):
         # 여기를 채우시오.
+        distance = math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
+        return distance < PIXEL_PER_METER * r
         pass
 
 
 
     def move_little_to(self, tx, ty):
         # 여기를 채우시오.
+        distance = RUN_SPEED_PPS * game_framework.frame_time
+        self.dir = math.atan2(ty - self.y, tx - self.x)  # 각도 구하기
+        self.x += distance * math.cos(self.dir)
+        self.y += distance * math.sin(self.dir)
         pass
 
 
 
     def move_to(self, r=0.5):
         # 여기를 채우시오.
+        self.state = 'Walk' # 디버그 출력 용도
+        self.move_little_to(self.tx, self.ty) # 목적지로 조금 이동
+        if self.distance_less_than(self.tx, self.ty, self.x, self.y, r):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.RUNNING
         pass
 
 
 
     def set_random_location(self):
         # 여기를 채우시오.
+        self.tx, self.ty = random.randint(100, 800), random.randint(100, 800)
+        return BehaviorTree.SUCCESS  # 목적지 설정 성공
         pass
 
 
@@ -126,6 +145,19 @@ class Zombie:
 
     def build_behavior_tree(self):
         # 여기를 채우시오.
+        # 목표 지점을 설정하는 액션 노드 생성 (1000, 1000)
+        a1 = Action('Set target Location', self.set_target_location, 800, 800)
+        # 목표로 이동하는 액션 노드 생성 (0.5 속도로 이동)
+        a2 = Action('Move To Target', self.move_to, 0.5)
+
+        move_to_target_sequence = Sequence('Move To Target', a1, a2)
+
+        a3 = Action('Set Random Location', self.set_random_location)
+        root = wander = Sequence('Wander', a3, a2)
+
+
+
+        self.bt = BehaviorTree(root)
         pass
 
 
