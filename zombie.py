@@ -208,7 +208,7 @@ class Zombie:
 
         a6 = Action('Run from Boy', self.run_from_boy)
 
-        # check_ball_count_and_run_or_chase = Selector('Check Ball Count and Run or Chase', if_have_more_balls, a6)
+        check_ball_count_and_run_or_chase = Selector('Check Ball Count and Run or Chase', if_have_more_balls, a6)
         # if_find_boy = Sequence('If Find Boy', c1, check_ball_count_and_run_or_chase)
         #
         # root = if_not_find_boy_patrol = Selector('If Not Find Boy Patrol', if_find_boy, patrol)
