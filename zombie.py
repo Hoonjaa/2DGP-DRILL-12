@@ -204,8 +204,8 @@ class Zombie:
 
         # 과제 부분
         c2 = Condition('Have More Ball', self.check_ball_count)
-        # if_have_more_balls = Sequence('If Have More Balls', c2, a4)
-        #
+        if_have_more_balls = Sequence('If Have More Balls', c2, a4)
+
         # a6 = Action('Run from Boy', self.run_from_boy)
         #
         # check_ball_count_and_run_or_chase = Selector('Check Ball Count and Run or Chase', if_have_more_balls, a6)
